@@ -1,0 +1,85 @@
+CREATE DATABASE IF NOT EXISTS library_management
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE library_management;
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(60) NOT NULL,
+    full_name VARCHAR(120) NOT NULL,
+    role ENUM('ADMIN', 'LIBRARIAN') NOT NULL DEFAULT 'LIBRARIAN',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categories (
+    category_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description VARCHAR(500),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS books (
+    book_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    isbn VARCHAR(20) UNIQUE,
+    title VARCHAR(200) NOT NULL,
+    author VARCHAR(160) NOT NULL,
+    publisher VARCHAR(160),
+    publication_year SMALLINT,
+    category_id BIGINT,
+    total_copies INT NOT NULL DEFAULT 1,
+    available_copies INT NOT NULL DEFAULT 1,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_books_category FOREIGN KEY (category_id)
+        REFERENCES categories(category_id) ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT chk_books_copies CHECK (total_copies >= 0 AND available_copies >= 0 AND available_copies <= total_copies),
+    INDEX idx_books_title (title),
+    INDEX idx_books_author (author)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS readers (
+    reader_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    card_number VARCHAR(30) NOT NULL UNIQUE,
+    full_name VARCHAR(120) NOT NULL,
+    phone VARCHAR(25),
+    email VARCHAR(160),
+    address VARCHAR(300),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_readers_name (full_name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS loans (
+    loan_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    reader_id BIGINT NOT NULL,
+    created_by BIGINT NOT NULL,
+    borrowed_at DATE NOT NULL,
+    due_at DATE NOT NULL,
+    status ENUM('OPEN', 'RETURNED', 'OVERDUE') NOT NULL DEFAULT 'OPEN',
+    note VARCHAR(500),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_loans_reader FOREIGN KEY (reader_id)
+        REFERENCES readers(reader_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_loans_user FOREIGN KEY (created_by)
+        REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT chk_loan_dates CHECK (due_at >= borrowed_at),
+    INDEX idx_loans_reader_status (reader_id, status),
+    INDEX idx_loans_due (due_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS loan_items (
+    loan_item_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    loan_id BIGINT NOT NULL,
+    book_id BIGINT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    returned_quantity INT NOT NULL DEFAULT 0,
+    CONSTRAINT fk_items_loan FOREIGN KEY (loan_id)
+        REFERENCES loans(loan_id) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_items_book FOREIGN KEY (book_id)
+        REFERENCES books(book_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT uq_loan_book UNIQUE (loan_id, book_id),
+    CONSTRAINT chk_item_quantities CHECK (quantity > 0 AND returned_quantity >= 0 AND returned_quantity <= quantity)
+) ENGINE=InnoDB;

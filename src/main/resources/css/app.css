@@ -1,0 +1,8 @@
+.page {
+    -fx-background-color: linear-gradient(to bottom right, #f4f7fb, #e8f0fb);
+    -fx-font-family: "Arial";
+}
+.title { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #19345c; }
+.subtitle { -fx-font-size: 16px; -fx-text-fill: #52657d; }
+.primary-button { -fx-background-color: #2463a8; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 28; }
+.error-message { -fx-text-fill: #b3261e; }
