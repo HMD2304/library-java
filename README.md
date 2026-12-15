@@ -17,6 +17,8 @@ Mở thư mục này bằng IntelliJ IDEA, chọn **Load Maven Changes**, rồi 
 
 Ứng dụng kiểm tra kết nối MySQL khi mở. Nếu bảng `users` chưa có tài khoản nào và `admin.initial-password` đã được đặt, ứng dụng tạo tài khoản quản trị đầu tiên bằng BCrypt. Đăng nhập bằng `admin.username` và mật khẩu vừa đặt. Khi đã có tài khoản, ứng dụng không tự tạo lại tài khoản quản trị.
 
+Nếu không khởi động được, ứng dụng sẽ chỉ rõ các bước kiểm tra thường gặp: bật MySQL, kiểm tra tài khoản trong `config/application.properties`, hoặc chạy lại `database/schema.sql` nếu database chưa tồn tại. Chi tiết kỹ thuật được ghi trong cửa sổ **Run** của IntelliJ IDEA.
+
 ## Các thành viên
 
 - Thành viên 1: database, kết nối JDBC, đăng nhập và tích hợp.
