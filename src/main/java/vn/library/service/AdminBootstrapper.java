@@ -17,7 +17,7 @@ public class AdminBootstrapper {
 
     public void createInitialAdminIfNeeded() throws SQLException {
         if (userDao.hasAnyUser() || config.adminInitialPassword().isBlank()
-                || config.adminInitialPassword().startsWith("CHANGE_ME")) return;
+                || config.adminInitialPassword().equals("CHANGE_ME_TO_A_PRIVATE_PASSWORD")) return;
         String hash = BCrypt.hashpw(config.adminInitialPassword(), BCrypt.gensalt(12));
         userDao.createAdmin(config.adminUsername(), hash, config.adminFullName());
     }
