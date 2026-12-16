@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.library.controller.ReaderController" styleClass="module-root">
+    <top>
+        <VBox spacing="12" styleClass="toolbar-box">
+            <padding><Insets top="18" right="20" bottom="12" left="20"/></padding>
+            <Label text="Quản lý độc giả" styleClass="page-title"/>
+            <TextField fx:id="txtSearch" promptText="Tìm mã thẻ, họ tên, số điện thoại hoặc email..." onAction="#loadReaders"/>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="tblReaders">
+            <BorderPane.margin><Insets top="0" right="20" bottom="18" left="20"/></BorderPane.margin>
+            <columns>
+                <TableColumn fx:id="colCardNumber" text="Mã thẻ" prefWidth="95"/>
+                <TableColumn fx:id="colFullName" text="Họ tên" prefWidth="180"/>
+                <TableColumn fx:id="colBirthDate" text="Ngày sinh" prefWidth="105"/>
+                <TableColumn fx:id="colPhone" text="Số điện thoại" prefWidth="130"/>
+                <TableColumn fx:id="colEmail" text="Email" prefWidth="190"/>
+                <TableColumn fx:id="colStatus" text="Trạng thái" prefWidth="120"/>
+            </columns>
+        </TableView>
+    </center>
+    <right>
+        <VBox spacing="10" prefWidth="280" styleClass="form-panel">
+            <BorderPane.margin><Insets top="0" right="20" bottom="18" left="0"/></BorderPane.margin>
+            <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+            <Label text="Thông tin độc giả" styleClass="section-title"/>
+            <TextField fx:id="txtCardNumber" promptText="Mã thẻ *"/>
+            <TextField fx:id="txtFullName" promptText="Họ và tên *"/>
+            <TextField fx:id="txtBirthDate" promptText="Ngày sinh (dd/MM/yyyy)"/>
+            <TextField fx:id="txtPhone" promptText="Số điện thoại"/>
+            <TextField fx:id="txtEmail" promptText="Email"/>
+            <ComboBox fx:id="cbStatus" promptText="Trạng thái" maxWidth="Infinity"/>
+            <HBox spacing="8">
+                <Button text="Thêm mới" onAction="#handleNew" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Lưu" onAction="#handleSave" styleClass="btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            </HBox>
+            <Button text="Khóa / mở thẻ" onAction="#handleToggleStatus" styleClass="btn-warning" maxWidth="Infinity"/>
+            <Button text="Xóa độc giả" onAction="#handleDelete" styleClass="btn-danger" maxWidth="Infinity"/>
+        </VBox>
+    </right>
+</BorderPane>

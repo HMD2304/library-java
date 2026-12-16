@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.library.controller.QuanLySachController"
+            stylesheets="@../css/quanlysach.css"
+            styleClass="module-root">
+
+    <top>
+        <VBox spacing="12" styleClass="toolbar-box">
+            <padding><Insets top="16" right="20" bottom="12" left="20"/></padding>
+            <Label text="Quản lý Danh mục Sách" styleClass="page-title"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtTimKiem" promptText="Tìm theo mã sách, ISBN, tên sách, tác giả..." HBox.hgrow="ALWAYS"/>
+                <ComboBox fx:id="cboLocTheLoai" prefWidth="200"/>
+                <ComboBox fx:id="cboLocTrangThai" prefWidth="170"/>
+                <Button text="Làm mới" onAction="#loadBooks" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tblSach">
+            <BorderPane.margin><Insets top="0" right="12" bottom="16" left="20"/></BorderPane.margin>
+            <columns>
+                <TableColumn fx:id="colMaSach" text="Mã" prefWidth="60"/>
+                <TableColumn fx:id="colIsbn" text="ISBN" prefWidth="140"/>
+                <TableColumn fx:id="colTenSach" text="Tên sách" prefWidth="230"/>
+                <TableColumn fx:id="colTacGia" text="Tác giả" prefWidth="150"/>
+                <TableColumn fx:id="colTheLoai" text="Thể loại" prefWidth="140"/>
+                <TableColumn fx:id="colNamXB" text="Năm XB" prefWidth="75"/>
+                <TableColumn fx:id="colSoLuong" text="Còn / Tổng" prefWidth="95"/>
+                <TableColumn fx:id="colTrangThai" text="Trạng thái" prefWidth="120"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <right>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" prefWidth="345" styleClass="clean-scroll">
+            <BorderPane.margin><Insets top="0" right="20" bottom="16" left="0"/></BorderPane.margin>
+            <content>
+                <VBox spacing="10" styleClass="form-panel">
+                    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+                    <Label text="Thông tin chi tiết sách" styleClass="section-title"/>
+                    <TextField fx:id="txtIsbn" promptText="ISBN (VD: 978-604-...)"/>
+                    <TextField fx:id="txtTenSach" promptText="Tên sách *"/>
+                    <TextField fx:id="txtTacGia" promptText="Tác giả *"/>
+                    <ComboBox fx:id="cboTheLoai" promptText="Chọn thể loại *" maxWidth="Infinity"/>
+                    <HBox spacing="8">
+                        <TextField fx:id="txtNhaXuatBan" promptText="Nhà xuất bản" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="txtNamXB" promptText="Năm XB" prefWidth="90"/>
+                    </HBox>
+                    <HBox spacing="8">
+                        <TextField fx:id="txtSoLuongTong" promptText="Tổng SL" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="txtSoLuongCon" promptText="SL còn" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="txtViTriKe" promptText="Vị trí kệ" prefWidth="90"/>
+                    </HBox>
+                    <TextArea fx:id="txtMoTa" promptText="Mô tả nội dung sách..." prefRowCount="3" wrapText="true"/>
+                    <CheckBox fx:id="chkDangSuDung" text="Đang sử dụng (Cho phép mượn)" selected="true"/>
+
+                    <HBox spacing="8">
+                        <Button fx:id="btnLuu" text="Lưu sách" onAction="#handleLuuSach" styleClass="btn-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Button text="Tạo mới" onAction="#handleLamMoiForm" styleClass="btn-secondary"/>
+                    </HBox>
+                    <HBox spacing="8">
+                        <Button fx:id="btnNgungSuDung" text="Ngừng sử dụng" onAction="#handleToggleTrangThai" disable="true" styleClass="btn-warning" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnXoaVinhVien" text="Xóa" onAction="#handleXoaVinhVien" disable="true" styleClass="btn-danger"/>
+                    </HBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </right>
+</BorderPane>

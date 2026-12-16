@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.library.controller.QuanLyTheLoaiController"
+            stylesheets="@../css/quanlysach.css"
+            styleClass="module-root">
+
+    <top>
+        <VBox spacing="12">
+            <padding><Insets top="16" right="20" bottom="12" left="20"/></padding>
+            <Label text="Quản lý Thể loại Sách" styleClass="page-title"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtTimTheLoai" promptText="Tìm kiếm tên thể loại hoặc mô tả..." HBox.hgrow="ALWAYS"/>
+                <Button text="Tải lại" onAction="#loadData" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tblTheLoai">
+            <BorderPane.margin><Insets top="0" right="12" bottom="16" left="20"/></BorderPane.margin>
+            <columns>
+                <TableColumn fx:id="colMaTheLoai" text="Mã" prefWidth="65"/>
+                <TableColumn fx:id="colTenTheLoai" text="Tên thể loại" prefWidth="200"/>
+                <TableColumn fx:id="colMoTa" text="Mô tả" prefWidth="280"/>
+                <TableColumn fx:id="colSoSach" text="Số đầu sách" prefWidth="100"/>
+                <TableColumn fx:id="colTrangThai" text="Trạng thái" prefWidth="130"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <right>
+        <VBox spacing="10" prefWidth="310" styleClass="form-panel">
+            <BorderPane.margin><Insets top="0" right="20" bottom="16" left="0"/></BorderPane.margin>
+            <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+            <Label text="Thông tin thể loại" styleClass="section-title"/>
+            <TextField fx:id="txtTenTheLoai" promptText="Tên thể loại *"/>
+            <TextArea fx:id="txtMoTaTheLoai" promptText="Mô tả chi tiết thể loại..." prefRowCount="4" wrapText="true"/>
+            <CheckBox fx:id="chkTrangThai" text="Đang sử dụng" selected="true"/>
+
+            <HBox spacing="8">
+                <Button text="Lưu thể loại" onAction="#handleLuu" styleClass="btn-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button text="Tạo mới" onAction="#handleLamMoi" styleClass="btn-secondary"/>
+            </HBox>
+            <HBox spacing="8">
+                <Button fx:id="btnNgungDung" text="Ngừng sử dụng" onAction="#handleToggleTrangThai" disable="true" styleClass="btn-warning" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnXoaTheLoai" text="Xóa" onAction="#handleXoa" disable="true" styleClass="btn-danger"/>
+            </HBox>
+        </VBox>
+    </right>
+</BorderPane>

@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS categories (
     category_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL UNIQUE,
     description VARCHAR(500),
-    is_active BOOLEAN NOT NULL DEFAULT TRUE
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS books (
@@ -31,8 +32,11 @@ CREATE TABLE IF NOT EXISTS books (
     category_id BIGINT,
     total_copies INT NOT NULL DEFAULT 1,
     available_copies INT NOT NULL DEFAULT 1,
+    shelf_location VARCHAR(50) NOT NULL DEFAULT '',
+    description TEXT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_books_category FOREIGN KEY (category_id)
         REFERENCES categories(category_id) ON UPDATE CASCADE ON DELETE SET NULL,
     CONSTRAINT chk_books_copies CHECK (total_copies >= 0 AND available_copies >= 0 AND available_copies <= total_copies),
@@ -44,9 +48,11 @@ CREATE TABLE IF NOT EXISTS readers (
     reader_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     card_number VARCHAR(30) NOT NULL UNIQUE,
     full_name VARCHAR(120) NOT NULL,
+    birth_date DATE,
     phone VARCHAR(25),
     email VARCHAR(160),
     address VARCHAR(300),
+    membership_status VARCHAR(30) NOT NULL DEFAULT 'Đang hoạt động',
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_readers_name (full_name)
@@ -76,6 +82,7 @@ CREATE TABLE IF NOT EXISTS loan_items (
     book_id BIGINT NOT NULL,
     quantity INT NOT NULL DEFAULT 1,
     returned_quantity INT NOT NULL DEFAULT 0,
+    returned_at DATE,
     CONSTRAINT fk_items_loan FOREIGN KEY (loan_id)
         REFERENCES loans(loan_id) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT fk_items_book FOREIGN KEY (book_id)
@@ -83,3 +90,17 @@ CREATE TABLE IF NOT EXISTS loan_items (
     CONSTRAINT uq_loan_book UNIQUE (loan_id, book_id),
     CONSTRAINT chk_item_quantities CHECK (quantity > 0 AND returned_quantity >= 0 AND returned_quantity <= quantity)
 ) ENGINE=InnoDB;
+
+-- Compatibility views used by the book and category module contributed by member 3.
+CREATE OR REPLACE VIEW the_loai AS
+SELECT category_id AS ma_the_loai, name AS ten_the_loai, description AS mo_ta,
+       is_active AS trang_thai, created_at AS ngay_tao
+FROM categories;
+
+CREATE OR REPLACE VIEW sach AS
+SELECT book_id AS ma_sach, isbn, title AS ten_sach, author AS tac_gia,
+       category_id AS ma_the_loai, publisher AS nha_xuat_ban,
+       publication_year AS nam_xuat_ban, total_copies AS so_luong_tong,
+       available_copies AS so_luong_con, shelf_location AS vi_tri_ke,
+       description AS mo_ta, is_active AS trang_thai, updated_at AS ngay_cap_nhat
+FROM books;

@@ -1,0 +1,85 @@
+/* Book and category modules share the application's light, low-noise theme. */
+.module-root {
+    -fx-background-color: #F6F8FC;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+.page-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #14213D;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #26364F;
+}
+
+.form-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+}
+
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #F3F6FB;
+    -fx-background-radius: 10 10 0 0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #475569;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell { -fx-cell-size: 40; }
+.table-row-cell:selected { -fx-background-color: #EAF1FF; }
+
+.btn-primary {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+.btn-primary:hover { -fx-background-color: #1D4ED8; }
+.btn-primary:pressed { -fx-background-color: #1E40AF; }
+
+.btn-secondary {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D5DEEA;
+    -fx-text-fill: #334155;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 9 15;
+    -fx-cursor: hand;
+}
+.btn-secondary:hover { -fx-background-color: #F1F5F9; }
+
+.btn-warning {
+    -fx-background-color: #FFF7E6;
+    -fx-text-fill: #A16207;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 14;
+}
+
+.btn-danger {
+    -fx-background-color: #FEF2F2;
+    -fx-text-fill: #B91C1C;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 14;
+}
+.btn-danger:hover { -fx-background-color: #FEE2E2; }

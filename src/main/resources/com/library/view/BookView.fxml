@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         tabClosingPolicy="UNAVAILABLE" styleClass="clean-scroll">
+    <tabs>
+        <Tab text="Sách"><content><fx:include source="QuanLySach.fxml"/></content></Tab>
+        <Tab text="Thể loại"><content><fx:include source="QuanLyTheLoai.fxml"/></content></Tab>
+    </tabs>
+</TabPane>

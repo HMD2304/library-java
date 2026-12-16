@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="650.0" prefWidth="1050.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.quanliphieumuon.controller.MuonTraController">
+
+    <top>
+        <VBox style="-fx-background-color: #2c3e50; -fx-padding: 15;">
+            <Label text="QUẢN LÝ MƯỢN - TRẢ SÁCH" textFill="WHITE">
+                <font>
+                    <Font name="System Bold" size="20.0"/>
+                </font>
+            </Label>
+        </VBox>
+    </top>
+
+    <left>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    prefWidth="310.0" minWidth="270.0"
+                    style="-fx-background-color: #f4f6f8; -fx-border-color: #dcdde1;">
+          <content>
+            <VBox spacing="9.0" style="-fx-background-color: #f4f6f8;">
+              <padding><Insets bottom="12.0" left="12.0" right="12.0" top="12.0"/></padding>
+            <Label text="LẬP PHIẾU MƯỢN MỚI" textFill="#2c3e50">
+                <font>
+                    <Font name="System Bold" size="15.0"/>
+                </font>
+            </Label>
+            <Separator/>
+
+            <Label text="Chọn Độc giả:"/>
+            <ComboBox fx:id="cbDocGia" maxWidth="Infinity" promptText="-- Chọn độc giả --"/>
+
+            <Label text="Chọn Sách:"/>
+            <ComboBox fx:id="cbSach" maxWidth="Infinity" promptText="-- Chọn sách --"/>
+
+            <Label text="Số lượng mượn:"/>
+            <Spinner fx:id="spSoLuong" editable="true" maxWidth="Infinity"/>
+
+            <Label text="Ngày mượn:"/>
+            <DatePicker fx:id="dpNgayMuon" maxWidth="Infinity"/>
+
+            <Label text="Hạn trả:"/>
+            <DatePicker fx:id="dpHanTra" maxWidth="Infinity"/>
+
+            <Button maxWidth="Infinity" onAction="#handleLapPhieuMuon"
+                    style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;"
+                    text="Xác nhận Lập phiếu mượn">
+                <VBox.margin>
+                    <Insets top="10.0"/>
+                </VBox.margin>
+            </Button>
+            </VBox>
+          </content>
+        </ScrollPane>
+    </left>
+
+    <center>
+        <VBox spacing="8.0" minHeight="0.0">
+            <padding>
+                <Insets bottom="8.0" left="12.0" right="12.0" top="12.0"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <TextField fx:id="txtTimKiem" prefWidth="280.0" promptText="Tìm mã phiếu, tên độc giả, tên sách..."/>
+                <Button onAction="#handleTimKiem" text="Tìm kiếm"/>
+                <CheckBox fx:id="chkChiQuaHan" onAction="#handleLocQuaHan"
+                          style="-fx-text-fill: #c0392b; -fx-font-weight: bold;"
+                          text="Chỉ xem sách quá hạn"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button onAction="#handleLamMoi" text="Làm mới"/>
+            </HBox>
+
+            <TableView fx:id="tblMuonTra" minHeight="0.0" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colMaPhieu" prefWidth="65.0" text="Mã PM"/>
+                    <TableColumn fx:id="colDocGia" prefWidth="140.0" text="Độc giả"/>
+                    <TableColumn fx:id="colTenSach" prefWidth="170.0" text="Tên sách"/>
+                    <TableColumn fx:id="colSoLuong" prefWidth="50.0" text="SL"/>
+                    <TableColumn fx:id="colNgayMuon" prefWidth="95.0" text="Ngày mượn"/>
+                    <TableColumn fx:id="colHanTra" prefWidth="95.0" text="Hạn trả"/>
+                    <TableColumn fx:id="colTrangThai" prefWidth="95.0" text="Trạng thái"/>
+                    <TableColumn fx:id="colQuaHan" prefWidth="85.0" text="Quá hạn (ngày)"/>
+                </columns>
+            </TableView>
+
+            <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                <Label text="* Chọn một dòng 'Đang mượn' trên bảng rồi bấm Trả sách" textFill="#7f8c8d"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button onAction="#handleTraSach"
+                        style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20;"
+                        text="Xác nhận Trả sách"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
