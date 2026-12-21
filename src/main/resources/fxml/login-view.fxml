@@ -1,17 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="vn.library.ui.LoginController" alignment="CENTER" spacing="14" styleClass="page">
-    <padding><Insets top="36" right="36" bottom="36" left="36"/></padding>
+      fx:controller="vn.library.ui.LoginController" alignment="CENTER" spacing="16" styleClass="page">
+    <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
     <Label text="QUẢN LÝ THƯ VIỆN" styleClass="title"/>
-    <Label text="Đăng nhập để tiếp tục" styleClass="subtitle"/>
-    <TextField fx:id="usernameField" promptText="Tên đăng nhập" maxWidth="340"/>
-    <PasswordField fx:id="passwordField" promptText="Mật khẩu" maxWidth="340" onAction="#handleLogin"/>
-    <Button text="Đăng nhập" onAction="#handleLogin" defaultButton="true" styleClass="primary-button"/>
-    <Label fx:id="messageLabel" wrapText="true" styleClass="error-message"/>
+    <Label text="Chọn loại tài khoản để tiếp tục" styleClass="subtitle"/>
+
+    <HBox alignment="CENTER" spacing="0" styleClass="login-role-selector">
+        <Label text="📖" styleClass="role-icon"/>
+        <ComboBox fx:id="roleSelector" onAction="#handleRoleSelection"
+                  prefWidth="340" maxWidth="340" promptText="Chọn loại tài khoản"/>
+    </HBox>
+
+    <VBox fx:id="readerPanel" alignment="CENTER" spacing="12" styleClass="login-card">
+        <padding><Insets top="18" right="24" bottom="18" left="24"/></padding>
+        <Label fx:id="readerFormTitle" text="ĐĂNG NHẬP ĐỘC GIẢ" styleClass="section-title"/>
+        <VBox fx:id="readerLoginForm" alignment="CENTER" spacing="12">
+            <TextField fx:id="readerUsernameField" promptText="Tên đăng nhập" maxWidth="340"/>
+            <PasswordField fx:id="readerPasswordField" promptText="Mật khẩu" maxWidth="340" onAction="#handleReaderLogin"/>
+            <Button text="Đăng nhập" onAction="#handleReaderLogin" styleClass="primary-button" maxWidth="340"/>
+            <Button text="Chưa có tài khoản? Đăng ký" onAction="#showReaderRegistration" styleClass="link-button"/>
+        </VBox>
+        <VBox fx:id="readerRegisterForm" alignment="CENTER" spacing="10" visible="false" managed="false">
+            <TextField fx:id="registerFullNameField" promptText="Họ và tên" maxWidth="340"/>
+            <TextField fx:id="registerUsernameField" promptText="Tên đăng nhập" maxWidth="340"/>
+            <PasswordField fx:id="registerPasswordField" promptText="Mật khẩu (ít nhất 6 ký tự)" maxWidth="340"/>
+            <TextField fx:id="registerPhoneField" promptText="Số điện thoại " maxWidth="340"/>
+            <Button text="Tạo tài khoản" onAction="#handleReaderRegistration" styleClass="primary-button" maxWidth="340"/>
+            <Button text="Quay lại đăng nhập" onAction="#showReaderLogin" styleClass="link-button"/>
+        </VBox>
+        <Label fx:id="readerMessageLabel" wrapText="true" styleClass="error-message"/>
+    </VBox>
+
+    <VBox fx:id="adminPanel" alignment="CENTER" spacing="14" styleClass="login-card"
+          visible="false" managed="false">
+        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+        <Label text="ĐĂNG NHẬP QUẢN TRỊ HỆ THỐNG" styleClass="section-title"/>
+        <TextField fx:id="adminUsernameField" promptText="Tên đăng nhập quản trị" maxWidth="340"/>
+        <PasswordField fx:id="adminPasswordField" promptText="Mật khẩu" maxWidth="340" onAction="#handleAdminLogin"/>
+        <Button text="Đăng nhập quản trị viên" onAction="#handleAdminLogin"
+                defaultButton="true" styleClass="primary-button" maxWidth="340"/>
+        <Label fx:id="adminMessageLabel" wrapText="true" styleClass="error-message"/>
+    </VBox>
 </VBox>

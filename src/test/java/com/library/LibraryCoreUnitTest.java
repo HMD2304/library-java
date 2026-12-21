@@ -32,8 +32,8 @@ class LibraryCoreUnitTest {
 
     @Test
     void modelDisplayHelpersReturnExpectedLabels() {
-        Sach activeBook = new Sach(1, "978-1", "Java", "Author", 1, "NXB", 2024, 5, 3, "A1", "", true);
-        Sach inactiveBook = new Sach(2, "978-2", "Old", "Author", 1, "NXB", 2020, 1, 0, "A2", "", false);
+        Sach activeBook = new Sach(1, "Java", "Author", 1, "NXB", 2024, 5, 3, "A1", "", true);
+        Sach inactiveBook = new Sach(2, "Old", "Author", 1, "NXB", 2020, 1, 0, "A2", "", false);
         assertEquals("Đang sử dụng", activeBook.getTrangThaiText());
         assertEquals("Ngừng sử dụng", inactiveBook.getTrangThaiText());
 
@@ -46,7 +46,7 @@ class LibraryCoreUnitTest {
         LocalDate borrowDate = LocalDate.of(2026, 12, 10);
         LocalDate dueDate = LocalDate.of(2026, 12, 15);
         MuonTraItem item = new MuonTraItem(7, "DG001", "Nguyễn Văn A", "3", "Lập trình Java",
-                2, borrowDate, dueDate, null, "Quá hạn", 1);
+                "0900000000", "012345678901", 2, borrowDate, dueDate, null, "Quá hạn", 1);
         assertEquals(7, item.getMaPhieu());
         assertEquals("Quá hạn", item.getTrangThai());
         assertEquals(1, item.getSoNgayQuaHan());

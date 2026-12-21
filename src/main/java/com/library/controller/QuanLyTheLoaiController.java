@@ -22,6 +22,7 @@ public class QuanLyTheLoaiController implements Initializable {
 
     @FXML private TextField txtTimTheLoai;
     @FXML private TableView<TheLoai> tblTheLoai;
+    @FXML private TableColumn<TheLoai, String> colMaSach;
     @FXML private TableColumn<TheLoai, Integer> colMaTheLoai;
     @FXML private TableColumn<TheLoai, String> colTenTheLoai;
     @FXML private TableColumn<TheLoai, String> colMoTa;
@@ -41,6 +42,7 @@ public class QuanLyTheLoaiController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        colMaSach.setCellValueFactory(new PropertyValueFactory<>("maSach"));
         colMaTheLoai.setCellValueFactory(new PropertyValueFactory<>("maTheLoai"));
         colTenTheLoai.setCellValueFactory(new PropertyValueFactory<>("tenTheLoai"));
         colMoTa.setCellValueFactory(new PropertyValueFactory<>("moTa"));
@@ -49,6 +51,9 @@ public class QuanLyTheLoaiController implements Initializable {
             new SimpleStringProperty(cell.getValue().getTrangThaiText())
         );
 
+        com.library.util.TablePresentation.wrap(colMaSach,colMaTheLoai,colTenTheLoai,colMoTa,colSoSach,colTrangThai);
+        tblTheLoai.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        com.library.util.TablePresentation.fitRows(tblTheLoai,colMaSach,colMaTheLoai,colTenTheLoai,colMoTa,colSoSach,colTrangThai);
         tblTheLoai.setItems(dsTheLoai);
         searchDelay.setOnFinished(event -> loadData());
         txtTimTheLoai.textProperty().addListener((obs, o, n) -> searchDelay.playFromStart());

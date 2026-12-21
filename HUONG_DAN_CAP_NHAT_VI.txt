@@ -1,0 +1,23 @@
+LIBRACORE - BAN CAP NHAT QUAN LY THU VIEN
+
+1. Mo project
+- Giai nen file ZIP.
+- Mo thu muc library-java-main bang IntelliJ IDEA.
+- Dung JDK 21 va Maven.
+- Mo config/application.properties, kiem tra thong tin ket noi MySQL.
+- Neu la database moi, chay database/schema.sql mot lan.
+- Chay vn.library.app.LibraryApplication (hoac mvn javafx:run neu da cau hinh Maven).
+
+2. Cac thay doi
+- Bo ISBN khoi model, DAO, giao dien va view sach. Khi mo app tren database cu, app tu xoa cot ISBN/email cu va dong bo lai cac tai khoan READER sang readers.
+- Quan ly sach hien nam xuat ban, so luong con tren ke va so luong dang duoc muon (tong - con). Nam nhap 2000 duoc giu nguyen, khong tu thay bang nam hien tai.
+- Dang ky doc gia gom ho ten, ten dang nhap, mat khau, so dien thoai. Tai khoan va ho so doc gia duoc tao trong cung mot transaction; ma doc gia tu dong dang DGxxxxxx.
+- Quan ly doc gia khong con form them/xoa va khong hien email; admin co the cap nhat trang thai the.
+- Man hinh muon-tra cho phep them nhieu dau sach vao mot phieu, moi dau sach co so luong rieng. Neu doc gia chua co tai khoan, admin nhap ho ten, SDT, CCCD de tao ho so tai luc lap phieu.
+- Bang muon-tra hien ma doc gia, ten, SDT, CCCD, ma sach, ten sach, so luong, ngay muon, ngay tra du kien, so ngay qua han va checkbox da tra. Tick checkbox se ghi nhan tra va cong lai ton kho.
+- Dang nhap, admin va doc gia chuyen man hinh tren cung mot Stage. Co khoa tien trinh de chan mo nhieu instance LibraCore cung luc.
+
+3. Luu y
+- Backup database truoc khi chay lan dau tren du lieu that. Migration tu dong xoa cot ISBN va email cu.
+- Anh bia tiep tuc dung cot cover_path va thu muc data/book-covers.
+- Maven khong co san trong moi truong tao file nay, nen chua the chay mvn test/package tai day. Cac file FXML da duoc kiem tra XML well-formed va cac fx:id/onAction trong cac view chinh da duoc doi chieu voi controller.

@@ -1,46 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
+<?import com.library.util.FoldPanel?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.library.controller.ReaderController" styleClass="module-root">
+            fx:controller="com.library.controller.ReaderController" styleClass="module-root reader-management">
     <top>
-        <VBox spacing="12" styleClass="toolbar-box">
-            <padding><Insets top="18" right="20" bottom="12" left="20"/></padding>
+        <VBox spacing="5" styleClass="toolbar-box">
+            <padding><Insets top="18" right="22" bottom="16" left="22"/></padding>
             <Label text="Quản lý độc giả" styleClass="page-title"/>
-            <TextField fx:id="txtSearch" promptText="Tìm mã thẻ, họ tên, số điện thoại hoặc email..." onAction="#loadReaders"/>
+            <Label text="Tra cứu hồ sơ và quản lý trạng thái độc giả" styleClass="page-subtitle"/>
         </VBox>
     </top>
     <center>
-        <TableView fx:id="tblReaders">
-            <BorderPane.margin><Insets top="0" right="20" bottom="18" left="20"/></BorderPane.margin>
+        <TableView fx:id="tblReaders" minWidth="0">
+            <BorderPane.margin><Insets top="0" right="14" bottom="18" left="22"/></BorderPane.margin>
+            <placeholder><Label text="Không tìm thấy độc giả phù hợp."/></placeholder>
             <columns>
-                <TableColumn fx:id="colCardNumber" text="Mã thẻ" prefWidth="95"/>
-                <TableColumn fx:id="colFullName" text="Họ tên" prefWidth="180"/>
-                <TableColumn fx:id="colBirthDate" text="Ngày sinh" prefWidth="105"/>
-                <TableColumn fx:id="colPhone" text="Số điện thoại" prefWidth="130"/>
-                <TableColumn fx:id="colEmail" text="Email" prefWidth="190"/>
-                <TableColumn fx:id="colStatus" text="Trạng thái" prefWidth="120"/>
+                <TableColumn fx:id="colCardNumber" text="Mã độc giả" minWidth="125" prefWidth="145"/>
+                <TableColumn fx:id="colTickets" text="Mã phiếu đang mượn" minWidth="190" prefWidth="220"/>
+                <TableColumn fx:id="colFullName" text="Họ tên" minWidth="210" prefWidth="260"/>
+                <TableColumn fx:id="colPhone" text="Số điện thoại" minWidth="155" prefWidth="175"/>
+                <TableColumn fx:id="colCccd" text="CCCD" minWidth="155" prefWidth="175"/>
+                <TableColumn fx:id="colBorrowedCount" text="Số sách đang mượn" minWidth="170" prefWidth="190"/>
+                <TableColumn fx:id="colStatus" text="Trạng thái" minWidth="155" prefWidth="175"/>
             </columns>
         </TableView>
     </center>
     <right>
-        <VBox spacing="10" prefWidth="280" styleClass="form-panel">
+      <FoldPanel prefWidth="300" minWidth="280" rightSide="true">
+        <content>
+
+        <VBox spacing="12" prefWidth="300" minWidth="280" styleClass="form-panel reader-search-panel">
             <BorderPane.margin><Insets top="0" right="20" bottom="18" left="0"/></BorderPane.margin>
-            <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
-            <Label text="Thông tin độc giả" styleClass="section-title"/>
-            <TextField fx:id="txtCardNumber" promptText="Mã thẻ *"/>
-            <TextField fx:id="txtFullName" promptText="Họ và tên *"/>
-            <TextField fx:id="txtBirthDate" promptText="Ngày sinh (dd/MM/yyyy)"/>
-            <TextField fx:id="txtPhone" promptText="Số điện thoại"/>
-            <TextField fx:id="txtEmail" promptText="Email"/>
-            <ComboBox fx:id="cbStatus" promptText="Trạng thái" maxWidth="Infinity"/>
+            <padding><Insets top="18" right="17" bottom="18" left="17"/></padding>
+            <Label text="Tìm kiếm độc giả" styleClass="section-title"/>
+            <Label text="Nhập mã độc giả, họ tên, số điện thoại hoặc CCCD." wrapText="true" styleClass="help-text"/>
+            <TextField fx:id="txtSearch" promptText="Nhập thông tin cần tìm..." onAction="#loadReaders"/>
             <HBox spacing="8">
-                <Button text="Thêm mới" onAction="#handleNew" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                <Button text="Lưu" onAction="#handleSave" styleClass="btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Tìm kiếm" onAction="#loadReaders" styleClass="btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Xóa lọc" onAction="#clearSearch" styleClass="btn-secondary"/>
             </HBox>
-            <Button text="Khóa / mở thẻ" onAction="#handleToggleStatus" styleClass="btn-warning" maxWidth="Infinity"/>
-            <Button text="Xóa độc giả" onAction="#handleDelete" styleClass="btn-danger" maxWidth="Infinity"/>
+            <Separator/>
+            <Label text="Trạng thái độc giả được chọn" styleClass="section-title"/>
+            <Label fx:id="lblSelectedReader" text="Chọn một độc giả trong bảng để chỉnh sửa trạng thái." wrapText="true" styleClass="help-text"/>
+            <ComboBox fx:id="cbStatus" promptText="Chọn trạng thái" maxWidth="Infinity"/>
+            <Button text="Lưu trạng thái" onAction="#handleSave" styleClass="btn-primary" maxWidth="Infinity"/>
+            <Separator/>
+            <Button text="Xóa hồ sơ độc giả đã trả hết sách" onAction="#handleDeleteReader"
+                    styleClass="btn-danger" maxWidth="Infinity" wrapText="true"/>
+            <Label text="Chỉ xóa được khi độc giả không còn cuốn sách nào chưa trả. Lịch sử mượn và hồ sơ sẽ được xóa cùng nhau."
+                   wrapText="true" styleClass="help-text"/>
         </VBox>
+
+        </content>
+      </FoldPanel>
     </right>
 </BorderPane>

@@ -14,7 +14,7 @@
         <VBox styleClass="sidebar" prefWidth="255.0" spacing="8.0">
             <!-- Logo Header -->
             <HBox spacing="12.0" alignment="CENTER_LEFT">
-                <Label text="📚" style="-fx-font-size: 26px; -fx-background-color: #2563EB; -fx-background-radius: 10; -fx-padding: 6 10;"/>
+                <Label text="📚" style="-fx-font-size: 26px; -fx-background-color: #7661c0; -fx-background-radius: 10; -fx-padding: 6 10;"/>
                 <VBox>
                     <Label text="LibraCore" styleClass="sidebar-logo-title"/>
                     <Label text="Library Management v1.0" styleClass="sidebar-logo-sub"/>
@@ -41,11 +41,11 @@
             <!-- Thông tin tài khoản & Đăng xuất -->
             <VBox styleClass="user-profile-box" spacing="10.0">
                 <HBox spacing="10.0" alignment="CENTER_LEFT">
-                    <Label text="👤" style="-fx-background-color: #334155; -fx-text-fill: white; -fx-padding: 8 10; -fx-background-radius: 20;"/>
+                    <Label text="👤" style="-fx-background-color: #574494; -fx-text-fill: white; -fx-padding: 8 10; -fx-background-radius: 20;"/>
                     <VBox>
                         <Label fx:id="lblCurrentUser" text="Quản trị viên (Admin)"
                                style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px;"/>
-                        <Label text="Đang trực tuyến" style="-fx-text-fill: #34D399; -fx-font-size: 11px;"/>
+                        <Label text="Đang trực tuyến" style="-fx-text-fill: #d4c8ff; -fx-font-size: 11px;"/>
                     </VBox>
                 </HBox>
                 <Button text="Đăng xuất" onAction="#handleLogout" styleClass="btn-logout" maxWidth="Infinity"/>
@@ -69,7 +69,7 @@
                     <TextField fx:id="txtGlobalSearch" onAction="#handleGlobalSearch"
                                promptText="🔍  Tìm nhanh sách, độc giả, mã phiếu..." prefWidth="290.0" styleClass="search-box"/>
                     <Label fx:id="lblCurrentDate" text="Hôm nay"
-                           style="-fx-background-color: #EFF6FF; -fx-text-fill: #1D4ED8; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 14; -fx-background-radius: 20;"/>
+                           style="-fx-background-color: #ede8fa; -fx-text-fill: #49377f; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 14; -fx-background-radius: 20;"/>
                 </HBox>
             </top>
 

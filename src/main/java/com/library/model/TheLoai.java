@@ -8,6 +8,9 @@ public class TheLoai {
     private String moTa;
     private boolean trangThai; // true: Đang sử dụng, false: Ngừng sử dụng
     private LocalDateTime ngayTao;
+    private String maSach="";
+    public String getMaSach(){return maSach;}
+    public void setMaSach(String value){maSach=value;}
     private int soLuongSach;   // Trường phụ để hiển thị thống kê trên bảng
 
     public TheLoai() {

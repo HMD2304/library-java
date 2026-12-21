@@ -83,3 +83,74 @@
     -fx-padding: 9 14;
 }
 .btn-danger:hover { -fx-background-color: #FEE2E2; }
+
+
+/* Reader management: clear columns, readable names, and a usable search panel. */
+.reader-management {
+    -fx-background-color: #F6F8FC;
+}
+.reader-management .table-view {
+    -fx-table-cell-border-color: #EEF2F7;
+    -fx-fixed-cell-size: -1;
+}
+.reader-management .table-view .column-header,
+.reader-management .table-view .filler {
+    -fx-size: 44px;
+    -fx-background-color: #F1F5F9;
+}
+.reader-management .table-view .column-header .label {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8 0 8;
+    -fx-text-overrun: clip;
+    -fx-wrap-text: true;
+}
+.reader-management .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 8 10;
+    -fx-text-overrun: clip;
+}
+.reader-management .reader-search-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(15, 23, 42, 0.05), 8, 0, 0, 2);
+}
+.reader-management .reader-search-panel .text-field,
+.reader-management .reader-search-panel .combo-box {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+}
+
+
+/* Shared module table alignment and vertical grid lines. */
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: transparent #CBD5E1 #D8E0EA transparent;
+    -fx-border-width: 0 1 1 0;
+}
+.table-view .column-header .label {
+    -fx-wrap-text: true;
+    -fx-text-overrun: clip;
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+}
+.table-view .table-cell {
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-text-overrun: clip;
+}
+.return-state-checkbox:selected .box {
+    -fx-background-color: #16A34A;
+    -fx-border-color: #15803D;
+}
+.return-state-checkbox:selected .mark {
+    -fx-background-color: white;
+}
+
+/* Keep table data centered directly under the centered column headings. */
+.table-view .table-cell {
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+}

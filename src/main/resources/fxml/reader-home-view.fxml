@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="vn.library.ui.ReaderHomeController" styleClass="reader-page">
+    <top>
+        <VBox spacing="12" styleClass="reader-header">
+            <padding><Insets top="20" right="34" bottom="18" left="34"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="THƯ VIỆN SÁCH" styleClass="reader-brand"/>
+                    <Label fx:id="welcomeLabel" text="Xin chào, độc giả" styleClass="reader-welcome"/>
+                </VBox>
+                <Button text="Đăng xuất" onAction="#handleLogout" styleClass="reader-logout"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER">
+                <TextField fx:id="searchField" promptText="Tìm theo tên sách, tác giả hoặc mã sách..." onAction="#handleSearch"
+                           styleClass="reader-search" HBox.hgrow="ALWAYS"/>
+                <Button text="Tìm kiếm" onAction="#handleSearch" styleClass="reader-search-button"/>
+                <Button text="Xóa lọc" onAction="#handleClearSearch" styleClass="reader-clear-button"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="18">
+            <padding><Insets top="25" right="34" bottom="28" left="34"/></padding>
+            <VBox spacing="5">
+                <Label fx:id="resultLabel" text="Sách đang có tại thư viện" styleClass="reader-section-title"/>
+                <Label fx:id="messageLabel" styleClass="reader-message" wrapText="true"/>
+            </VBox>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="books-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <FlowPane fx:id="booksPane" hgap="24" vgap="28" alignment="TOP_CENTER" styleClass="books-pane">
+                        <padding><Insets top="8" right="4" bottom="20" left="4"/></padding>
+                    </FlowPane>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+</BorderPane>

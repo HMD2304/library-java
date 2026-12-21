@@ -421,3 +421,53 @@
 .clean-scroll > .viewport {
     -fx-background-color: #F8FAFC;
 }
+
+
+/* Data tables: visible vertical separators and complete, wrapped cell/header text. */
+.table-view {
+    -fx-table-cell-border-color: #D8E0EA;
+    -fx-border-color: #D8E0EA;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.table-view .column-header-background {
+    -fx-background-color: #F1F5F9;
+}
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: transparent #CBD5E1 #D8E0EA transparent;
+    -fx-border-width: 0 1 1 0;
+    -fx-size: 46px;
+}
+.table-view .column-header .label {
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+    -fx-wrap-text: true;
+    -fx-text-overrun: clip;
+    -fx-padding: 5 6;
+    -fx-font-weight: bold;
+}
+.table-view .table-cell {
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 7 10;
+    -fx-text-overrun: clip;
+    -fx-alignment: CENTER_LEFT;
+}
+.table-view .table-row-cell {
+    -fx-cell-size: -1;
+}
+.return-state-checkbox:selected .box {
+    -fx-background-color: #16A34A;
+    -fx-border-color: #15803D;
+}
+.return-state-checkbox:selected .mark {
+    -fx-background-color: white;
+}
+
+/* Keep table data centered directly under the centered column headings. */
+.table-view .table-cell {
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+}

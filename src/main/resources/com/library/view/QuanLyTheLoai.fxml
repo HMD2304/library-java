@@ -7,7 +7,6 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.library.controller.QuanLyTheLoaiController"
-            stylesheets="@../css/quanlysach.css"
             styleClass="module-root">
 
     <top>
@@ -25,7 +24,8 @@
         <TableView fx:id="tblTheLoai">
             <BorderPane.margin><Insets top="0" right="12" bottom="16" left="20"/></BorderPane.margin>
             <columns>
-                <TableColumn fx:id="colMaTheLoai" text="Mã" prefWidth="65"/>
+                <TableColumn fx:id="colMaTheLoai" text="Mã thể loại" minWidth="115" prefWidth="125"/>
+                <TableColumn fx:id="colMaSach" text="Mã sách" minWidth="100" prefWidth="150"/>
                 <TableColumn fx:id="colTenTheLoai" text="Tên thể loại" prefWidth="200"/>
                 <TableColumn fx:id="colMoTa" text="Mô tả" prefWidth="280"/>
                 <TableColumn fx:id="colSoSach" text="Số đầu sách" prefWidth="100"/>

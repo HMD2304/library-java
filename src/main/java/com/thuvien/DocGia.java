@@ -5,20 +5,34 @@ public class DocGia {
     private String hoTen;
     private String ngaySinh;
     private String soDienThoai;
-    private String email;
+    private String cccd;
     private String trangThai;
+    private int soSachDangMuon;
+    private String maPhieuDangMuon="";
+    public String getMaPhieuDangMuon(){return maPhieuDangMuon;}
+    public void setMaPhieuDangMuon(String value){maPhieuDangMuon=value;}
 
     public DocGia() {
     }
 
     public DocGia(String maDocGia, String hoTen, String ngaySinh,
-                  String soDienThoai, String email, String trangThai) {
+                  String soDienThoai, String cccd, String trangThai) {
         this.maDocGia = maDocGia;
         this.hoTen = hoTen;
         this.ngaySinh = ngaySinh;
         this.soDienThoai = soDienThoai;
-        this.email = email;
+        this.cccd = cccd;
         this.trangThai = trangThai;
+    }
+
+    public DocGia(String maDocGia, String hoTen, String soDienThoai, String cccd,
+                  String trangThai, int soSachDangMuon) {
+        this.maDocGia = maDocGia;
+        this.hoTen = hoTen;
+        this.soDienThoai = soDienThoai;
+        this.cccd = cccd;
+        this.trangThai = trangThai;
+        this.soSachDangMuon = soSachDangMuon;
     }
 
     public String getMaDocGia() {
@@ -53,13 +67,9 @@ public class DocGia {
         this.soDienThoai = soDienThoai;
     }
 
-    public String getEmail() {
-        return email;
-    }
+    public String getCccd() { return cccd; }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    public void setCccd(String cccd) { this.cccd = cccd; }
 
     public String getTrangThai() {
         return trangThai;
@@ -68,4 +78,7 @@ public class DocGia {
     public void setTrangThai(String trangThai) {
         this.trangThai = trangThai;
     }
+
+    public int getSoSachDangMuon() { return soSachDangMuon; }
+    public void setSoSachDangMuon(int soSachDangMuon) { this.soSachDangMuon = soSachDangMuon; }
 }

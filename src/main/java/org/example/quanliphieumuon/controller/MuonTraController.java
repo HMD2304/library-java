@@ -8,6 +8,11 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,14 +22,23 @@ public class MuonTraController {
 
     @FXML private ComboBox<String> cbDocGia;
     @FXML private ComboBox<String> cbSach;
+    @FXML private ListView<String> lvGioSach;
+    @FXML private TableColumn<MuonTraItem, String> colSoDienThoai;
+    @FXML private TableColumn<MuonTraItem, String> colCccd;
+    @FXML private TableColumn<MuonTraItem, String> colMaSach;
+    @FXML private TableColumn<MuonTraItem, Boolean> colDaTra;
     @FXML private Spinner<Integer> spSoLuong;
+    @FXML private TextField txtTenDocGia;
+    @FXML private TextField txtSoDienThoai;
+    @FXML private TextField txtCCCD;
     @FXML private DatePicker dpNgayMuon;
     @FXML private DatePicker dpHanTra;
 
     @FXML private TextField txtTimKiem;
     @FXML private CheckBox chkChiQuaHan;
     @FXML private TableView<MuonTraItem> tblMuonTra;
-    @FXML private TableColumn<MuonTraItem, Integer> colMaPhieu;
+    @FXML private TableColumn<MuonTraItem, String> colMaPhieu;
+    @FXML private TableColumn<MuonTraItem, String> colMaDocGia;
     @FXML private TableColumn<MuonTraItem, String> colDocGia;
     @FXML private TableColumn<MuonTraItem, String> colTenSach;
     @FXML private TableColumn<MuonTraItem, Integer> colSoLuong;
@@ -36,30 +50,107 @@ public class MuonTraController {
     private final MuonTraDAO dao = new MuonTraDAO();
     private final PauseTransition searchDelay = new PauseTransition(Duration.millis(280));
     private long requestNumber;
+    private final java.util.LinkedHashMap<Long, Integer> gioSach = new java.util.LinkedHashMap<>();
 
     @FXML
     public void initialize() {
+        cbDocGia.setEditable(true);
+        cbSach.setEditable(true);
         spSoLuong.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 20, 1));
         dpNgayMuon.setValue(LocalDate.now());
         dpHanTra.setValue(LocalDate.now().plusDays(7));
 
         colMaPhieu.setCellValueFactory(new PropertyValueFactory<>("maPhieu"));
+        colMaDocGia.setCellValueFactory(new PropertyValueFactory<>("maDocGia"));
         colDocGia.setCellValueFactory(new PropertyValueFactory<>("tenDocGia"));
+        colSoDienThoai.setCellValueFactory(new PropertyValueFactory<>("soDienThoai"));
+        colCccd.setCellValueFactory(new PropertyValueFactory<>("cccd"));
+        colMaSach.setCellValueFactory(new PropertyValueFactory<>("maSach"));
+        colDaTra.setCellValueFactory(cell -> new javafx.beans.property.SimpleBooleanProperty(cell.getValue().isReturned()));
+        colDaTra.setCellFactory(column -> new TableCell<>() {
+            private final CheckBox check = new CheckBox();
+
+            {
+                check.getStyleClass().add("return-state-checkbox");
+                check.setStyle("-fx-font-size: 14px;");
+                check.setOnAction(event -> {
+                    int rowIndex = getIndex();
+                    if (rowIndex < 0 || rowIndex >= getTableView().getItems().size()) return;
+                    MuonTraItem item = getTableView().getItems().get(rowIndex);
+                    boolean requestedState = check.isSelected();
+                    String result = dao.capNhatTrangThaiTraSach(
+                            item.getTicketKey(), requestedState);
+                    if (!"OK".equals(result)) {
+                        check.setSelected(!requestedState);
+                        showAlert(Alert.AlertType.ERROR, "Không thể cập nhật trạng thái trả sách", result);
+                    } else {
+                        loadDuLieu();
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Boolean returned, boolean empty) {
+                super.updateItem(returned, empty);
+                if (empty || returned == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                check.setSelected(returned);
+                check.setDisable(false);
+                check.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("returned"), returned);
+                setGraphic(check);
+                setText(null);
+            }
+        });
         colTenSach.setCellValueFactory(new PropertyValueFactory<>("tenSach"));
         colSoLuong.setCellValueFactory(new PropertyValueFactory<>("soLuong"));
         colNgayMuon.setCellValueFactory(new PropertyValueFactory<>("ngayMuon"));
         colHanTra.setCellValueFactory(new PropertyValueFactory<>("hanTra"));
         colTrangThai.setCellValueFactory(new PropertyValueFactory<>("trangThai"));
         colQuaHan.setCellValueFactory(new PropertyValueFactory<>("soNgayQuaHan"));
-        tblMuonTra.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        readableCell(colMaPhieu);
+        readableCell(colMaDocGia);
+        readableCell(colDocGia);
+        readableCell(colSoDienThoai);
+        readableCell(colCccd);
+        readableCell(colMaSach);
+        readableCell(colTenSach);
+        readableCell(colSoLuong);
+        readableCell(colNgayMuon);
+        readableCell(colHanTra);
+        readableCell(colTrangThai);
+        readableCell(colQuaHan);
+
+        // Keep real column widths and allow horizontal scrolling instead of squeezing text into ellipses.
+        colMaDocGia.setPrefWidth(145);
+        colDocGia.setPrefWidth(220);
+        colSoDienThoai.setPrefWidth(160);
+        colCccd.setPrefWidth(160);
+        colMaSach.setPrefWidth(115);
+        colTenSach.setPrefWidth(250);
+        colSoLuong.setPrefWidth(75);
+        colNgayMuon.setPrefWidth(140);
+        colHanTra.setPrefWidth(140);
+        colTrangThai.setPrefWidth(155);
+        colQuaHan.setPrefWidth(150);
+        colDaTra.setPrefWidth(95);
+        tblMuonTra.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        tblMuonTra.setFixedCellSize(-1);
 
         tblMuonTra.setRowFactory(tv -> new TableRow<>() {
+            {
+                setMinHeight(46);
+                setPrefHeight(-1);
+            }
             @Override
             protected void updateItem(MuonTraItem item, boolean empty) {
                 super.updateItem(item, empty);
                 if (item == null || empty) {
                     setStyle("");
-                } else if ("Đang mượn".equals(item.getTrangThai()) && item.getSoNgayQuaHan() > 0) {
+                } else if (!item.isReturned() && item.getSoNgayQuaHan() > 0) {
                     setStyle("-fx-background-color: #fadbd8;");
                 } else {
                     setStyle("");
@@ -67,11 +158,14 @@ public class MuonTraController {
             }
         });
 
+        com.library.util.TablePresentation.fitRows(tblMuonTra,colMaPhieu,colMaDocGia,colDocGia,colSoDienThoai,colCccd,colMaSach,colTenSach,colSoLuong,colNgayMuon,colHanTra,colTrangThai,colQuaHan);
         searchDelay.setOnFinished(event -> loadDuLieu());
         txtTimKiem.textProperty().addListener((observable, oldValue, newValue) -> searchDelay.playFromStart());
         chkChiQuaHan.selectedProperty().addListener((observable, oldValue, newValue) -> loadDuLieu());
         loadDuLieu();
     }
+
+    private <T> void readableCell(TableColumn<MuonTraItem,T> column){com.library.util.TablePresentation.wrap(column);}
 
     private void loadDuLieu() {
         boolean overdue = chkChiQuaHan.isSelected();
@@ -97,65 +191,68 @@ public class MuonTraController {
 
     private record LoanLoad(List<String> readers, List<String> books, List<MuonTraItem> loans, String error) { }
 
-    @FXML
-    private void handleLapPhieuMuon() {
-        String docGiaSelected = cbDocGia.getValue();
-        String sachSelected = cbSach.getValue();
-        LocalDate ngayMuon = dpNgayMuon.getValue();
-        LocalDate hanTra = dpHanTra.getValue();
-        int soLuong = spSoLuong.getValue();
-
-        if (docGiaSelected == null || sachSelected == null || ngayMuon == null || hanTra == null) {
-            showAlert(Alert.AlertType.WARNING, "Thiếu thông tin", "Vui lòng chọn đầy đủ độc giả, sách và ngày mượn/trả!");
-            return;
+    private String resolveTypedChoice(ComboBox<String> combo) {
+        String typed = combo.isEditable() ? combo.getEditor().getText() : combo.getValue();
+        if (typed == null || typed.isBlank()) return null;
+        String query = typed.trim();
+        for (String item : combo.getItems()) {
+            if (item.equalsIgnoreCase(query)) return item;
+            String[] parts = item.split(" - ", 2);
+            if (parts.length == 2 && (parts[0].equalsIgnoreCase(query)
+                    || parts[1].replaceAll("\\s*\\(Còn:.*$", "").equalsIgnoreCase(query))) {
+                return item;
+            }
         }
-        if (hanTra.isBefore(ngayMuon)) {
-            showAlert(Alert.AlertType.WARNING, "Ngày không hợp lệ", "Hạn trả không được nhỏ hơn ngày mượn!");
-            return;
-        }
-
-        String maDocGia = docGiaSelected.split(" - ")[0].trim();
-        String maSach = sachSelected.split(" - ")[0].trim();
-
-        String ketQua = dao.lapPhieuMuon(maDocGia, maSach, soLuong, ngayMuon, hanTra);
-        if ("OK".equals(ketQua)) {
-            showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã lập phiếu mượn và cập nhật tồn kho sách!");
-            loadDuLieu();
-        } else {
-            showAlert(Alert.AlertType.ERROR, "Không thể lập phiếu", ketQua);
-        }
+        List<String> matches = combo.getItems().stream()
+                .filter(item -> item.toLowerCase().contains(query.toLowerCase())).toList();
+        return matches.size() == 1 ? matches.get(0) : null;
     }
 
     @FXML
-    private void handleTraSach() {
-        MuonTraItem selected = tblMuonTra.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            showAlert(Alert.AlertType.WARNING, "Chưa chọn phiếu", "Vui lòng chọn một dòng trên bảng để trả sách!");
-            return;
-        }
-        if ("Đã trả".equals(selected.getTrangThai())) {
-            showAlert(Alert.AlertType.INFORMATION, "Thông báo", "Phiếu mượn này đã được trả trước đó!");
-            return;
-        }
+    private void handleThemSachVaoPhieu() {
+        String selected = resolveTypedChoice(cbSach);
+        if (selected == null) { showAlert(Alert.AlertType.WARNING, "Chưa chọn sách", "Chọn một đầu sách hợp lệ trước."); return; }
+        long bookId = Long.parseLong(selected.split(" - ")[0].trim());
+        int quantity = spSoLuong.getValue();
+        gioSach.merge(bookId, quantity, Integer::sum);
+        lvGioSach.getItems().setAll(gioSach.entrySet().stream().map(e -> {
+            String name = cbSach.getItems().stream().filter(x -> x.startsWith(e.getKey() + " - ")).findFirst().orElse("Mã " + e.getKey());
+            return name + " | Số lượng mượn: " + e.getValue();
+        }).toList());
+        cbSach.getSelectionModel().clearSelection(); cbSach.getEditor().clear(); spSoLuong.getValueFactory().setValue(1);
+    }
 
-        String thongBao = "Xác nhận trả sách: " + selected.getTenSach() + " (SL: " + selected.getSoLuong() + ")?";
-        if (selected.getSoNgayQuaHan() > 0) {
-            long tienPhat = selected.getSoNgayQuaHan() * 5000L;
-            thongBao += "\n\nCẢNH BÁO: Sách đã quá hạn " + selected.getSoNgayQuaHan()
-                    + " ngày! Tiền phạt dự kiến: " + tienPhat + " VNĐ.";
-        }
+    @FXML
+    private void handleXoaSachKhoiPhieu() {
+        String selected = lvGioSach.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+        String id = selected.split(" - ")[0].trim();
+        try { gioSach.remove(Long.parseLong(id)); } catch (Exception ignored) { }
+        lvGioSach.getItems().remove(selected);
+        lvGioSach.getItems().setAll(gioSach.entrySet().stream().map(e -> {
+            String name = cbSach.getItems().stream().filter(x -> x.startsWith(e.getKey() + " - ")).findFirst().orElse("Mã " + e.getKey());
+            return name + " | Số lượng mượn: " + e.getValue();
+        }).toList());
+    }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, thongBao, ButtonType.YES, ButtonType.NO);
-        confirm.setTitle("Xác nhận trả sách");
-        if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-            String ketQua = dao.traSach(selected.getMaPhieu(), selected.getMaSach(), selected.getSoLuong());
-            if ("OK".equals(ketQua)) {
-                showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã trả sách và cộng lại số lượng vào kho!");
-                loadDuLieu();
-            } else {
-                showAlert(Alert.AlertType.ERROR, "Lỗi", ketQua);
-            }
+    @FXML
+    private void handleLapPhieuMuon() {
+        String docGiaSelected = resolveTypedChoice(cbDocGia);
+        LocalDate ngayMuon = dpNgayMuon.getValue(); LocalDate hanTra = dpHanTra.getValue();
+        boolean hasSelectedReader = docGiaSelected != null;
+        boolean hasWalkInDetails = txtTenDocGia.getText() != null && !txtTenDocGia.getText().isBlank()
+                && txtSoDienThoai.getText() != null && !txtSoDienThoai.getText().isBlank();
+        if ((!hasSelectedReader && !hasWalkInDetails) || ngayMuon == null || hanTra == null || gioSach.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Thiếu thông tin", "Chọn độc giả đã đăng ký hoặc nhập họ tên và số điện thoại, sau đó thêm sách vào phiếu."); return;
         }
+        if (hanTra.isBefore(ngayMuon)) { showAlert(Alert.AlertType.WARNING, "Ngày không hợp lệ", "Hạn trả không được nhỏ hơn ngày mượn!"); return; }
+        String readerId = docGiaSelected == null ? "" : docGiaSelected.split(" - ")[0].trim();
+        String result = dao.lapPhieuMuon(readerId, txtTenDocGia.getText(), txtSoDienThoai.getText(), txtCCCD.getText(),
+                new java.util.LinkedHashMap<>(gioSach), ngayMuon, hanTra);
+        if ("OK".equals(result)) {
+            showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã lập phiếu mượn gồm " + gioSach.size() + " đầu sách.");
+            gioSach.clear(); lvGioSach.getItems().clear(); txtTenDocGia.clear(); txtSoDienThoai.clear(); txtCCCD.clear(); loadDuLieu();
+        } else showAlert(Alert.AlertType.ERROR, "Không thể lập phiếu", result);
     }
 
     @FXML
@@ -172,6 +269,28 @@ public class MuonTraController {
     private void handleLamMoi() {
         txtTimKiem.clear();
         chkChiQuaHan.setSelected(false);
+        gioSach.clear(); lvGioSach.getItems().clear();
+        loadDuLieu();
+    }
+
+    @FXML
+    private void handleXoaHoSoDaTra() {
+        MuonTraItem selected = tblMuonTra.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showAlert(Alert.AlertType.INFORMATION, "Chưa chọn độc giả", "Hãy chọn một dòng mượn-trả của độc giả cần xóa.");
+            return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Xác nhận xóa hồ sơ");
+        confirm.setHeaderText("Xóa hồ sơ " + selected.getTenDocGia() + " (" + selected.getMaDocGia() + ")?");
+        confirm.setContentText("Chỉ thực hiện được nếu tất cả sách của độc giả đã được trả. Lịch sử mượn và hồ sơ độc giả sẽ bị xóa.");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        String result = dao.xoaDocGiaNeuDaTraHet(selected.getMaDocGia());
+        if (!"OK".equals(result)) {
+            showAlert(Alert.AlertType.ERROR, "Không thể xóa hồ sơ", result);
+            return;
+        }
+        showAlert(Alert.AlertType.INFORMATION, "Đã xóa", "Đã xóa hồ sơ độc giả và toàn bộ lịch sử mượn đã trả.");
         loadDuLieu();
     }
 
