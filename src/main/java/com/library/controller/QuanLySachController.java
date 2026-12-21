@@ -5,6 +5,7 @@ import com.library.dao.TheLoaiDAO;
 import com.library.model.Sach;
 import com.library.model.TheLoai;
 import com.library.util.DatabaseTaskRunner;
+import com.library.util.BookCoverPath;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,6 +15,16 @@ import javafx.animation.PauseTransition;
 import javafx.util.Duration;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
+import vn.library.model.AppUser;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
+import javafx.util.StringConverter;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -30,20 +41,28 @@ public class QuanLySachController implements Initializable {
 
     @FXML private TableView<Sach> tblSach;
     @FXML private TableColumn<Sach, Integer> colMaSach;
-    @FXML private TableColumn<Sach, String> colIsbn;
+    @FXML private TableColumn<Sach, String> colBiaSach;
     @FXML private TableColumn<Sach, String> colTenSach;
     @FXML private TableColumn<Sach, String> colTacGia;
     @FXML private TableColumn<Sach, String> colTheLoai;
     @FXML private TableColumn<Sach, Integer> colNamXB;
     @FXML private TableColumn<Sach, String> colSoLuong;
+    @FXML private TableColumn<Sach, String> colViTriKe;
     @FXML private TableColumn<Sach, String> colTrangThai;
 
     // Form nhập liệu bên phải hoặc vùng chi tiết
-    @FXML private TextField txtIsbn, txtTenSach, txtTacGia, txtNhaXuatBan, txtNamXB, txtSoLuongTong, txtSoLuongCon, txtViTriKe;
+    @FXML private TableColumn<Sach, String> colDangMuon;
+    @FXML private TextField txtTenSach, txtTacGia, txtNhaXuatBan, txtNamXB, txtSoLuongTong, txtSoLuongCon, txtViTriKe;
     @FXML private TextArea txtMoTa;
     @FXML private ComboBox<TheLoai> cboTheLoai;
     @FXML private CheckBox chkDangSuDung;
     @FXML private Button btnLuu, btnNgungSuDung, btnXoaVinhVien;
+    @FXML private Button btnChonAnh;
+    @FXML private ImageView imgBiaSach;
+    @FXML private Label lblTenFileAnh;
+
+    private String selectedCoverPath;
+    private boolean admin;
 
     private final SachDAO sachDAO = new SachDAO();
     private final TheLoaiDAO theLoaiDAO = new TheLoaiDAO();
@@ -54,10 +73,25 @@ public class QuanLySachController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        admin = MainController.isAdmin();
         setupTableColumns();
+        configurePermissions();
         setupFilters();
+        cboTheLoai.setEditable(true);
+        cboTheLoai.setConverter(new StringConverter<>() {
+            @Override public String toString(TheLoai value) {
+                return value == null ? "" : value.getTenTheLoai();
+            }
+            @Override public TheLoai fromString(String value) {
+                if (value == null || value.isBlank()) return null;
+                return cboTheLoai.getItems().stream()
+                        .filter(item -> item.getTenTheLoai().equalsIgnoreCase(value.trim()))
+                        .findFirst().orElse(null);
+            }
+        });
         loadCategories();
         loadBooks();
+        handleLamMoiForm();
 
         tblSach.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
@@ -68,18 +102,43 @@ public class QuanLySachController implements Initializable {
 
     private void setupTableColumns() {
         colMaSach.setCellValueFactory(new PropertyValueFactory<>("maSach"));
-        colIsbn.setCellValueFactory(new PropertyValueFactory<>("isbn"));
+        colBiaSach.setCellValueFactory(new PropertyValueFactory<>("coverPath"));
+        colBiaSach.setCellFactory(column -> new TableCell<>() {
+            private final ImageView cover = new ImageView();
+            {
+                cover.setFitWidth(42);
+                cover.setFitHeight(56);
+                cover.setPreserveRatio(true);
+            }
+            @Override protected void updateItem(String path, boolean empty) {
+                super.updateItem(path, empty);
+                Path resolved = empty ? null : BookCoverPath.resolve(path);
+                if (resolved == null) {
+                    setGraphic(null);
+                } else {
+                    try {
+                        cover.setImage(new Image(resolved.toUri().toString(), 42, 56, true, true, true));
+                        setGraphic(cover);
+                    } catch (Exception ex) { setGraphic(null); }
+                }
+            }
+        });
         colTenSach.setCellValueFactory(new PropertyValueFactory<>("tenSach"));
         colTacGia.setCellValueFactory(new PropertyValueFactory<>("tacGia"));
+        colViTriKe.setCellValueFactory(new PropertyValueFactory<>("viTriKe"));
         colTheLoai.setCellValueFactory(new PropertyValueFactory<>("tenTheLoai"));
         colNamXB.setCellValueFactory(new PropertyValueFactory<>("namXuatBan"));
         colSoLuong.setCellValueFactory(cell -> {
             Sach s = cell.getValue();
-            return new SimpleStringProperty(s.getSoLuongCon() + " / " + s.getSoLuongTong());
+            return new SimpleStringProperty(String.valueOf(s.getSoLuongCon()));
         });
+        colDangMuon.setCellValueFactory(cell -> new SimpleStringProperty(String.valueOf(cell.getValue().getSoLuongTong() - cell.getValue().getSoLuongCon())));
         colTrangThai.setCellValueFactory(cell ->
             new SimpleStringProperty(cell.getValue().getTrangThaiText())
         );
+        com.library.util.TablePresentation.wrap(colMaSach,colTenSach,colTacGia,colTheLoai,colNamXB,colSoLuong,colDangMuon,colViTriKe,colTrangThai);
+        tblSach.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        com.library.util.TablePresentation.fitRows(tblSach,colMaSach,colTenSach,colTacGia,colTheLoai,colNamXB,colSoLuong,colDangMuon,colViTriKe,colTrangThai);
         tblSach.setItems(dsSach);
     }
 
@@ -126,8 +185,9 @@ public class QuanLySachController implements Initializable {
     @FXML
     private void handleLamMoiForm() {
         selectedSach = null;
+        selectedCoverPath = null;
+        showCover(null);
         tblSach.getSelectionModel().clearSelection();
-        txtIsbn.clear();
         txtTenSach.clear();
         txtTacGia.clear();
         txtNhaXuatBan.clear();
@@ -137,6 +197,8 @@ public class QuanLySachController implements Initializable {
         txtViTriKe.clear();
         txtMoTa.clear();
         cboTheLoai.getSelectionModel().clearSelection();
+        if (cboTheLoai.isEditable()) cboTheLoai.getEditor().clear();
+        if (lblTenFileAnh != null) lblTenFileAnh.setText("Chưa chọn ảnh bìa");
         chkDangSuDung.setSelected(true);
         btnNgungSuDung.setDisable(true);
         btnXoaVinhVien.setDisable(true);
@@ -144,14 +206,10 @@ public class QuanLySachController implements Initializable {
 
     @FXML
     private void handleLuuSach() {
+        if (!admin) return;
         try {
             Sach sach = validateAndBuildForm();
-            Integer excludeId = selectedSach == null ? null : selectedSach.getMaSach();
-            if (sachDAO.existsByIsbn(sach.getIsbn(), excludeId)) {
-                showAlert(Alert.AlertType.WARNING, "Trùng mã ISBN", "Mã ISBN này đã tồn tại trong thư viện.");
-                return;
-            }
-
+            sach.setCoverPath(selectedCoverPath);
             if (selectedSach == null) {
                 sachDAO.insert(sach);
                 showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã thêm sách mới: " + sach.getTenSach());
@@ -171,7 +229,7 @@ public class QuanLySachController implements Initializable {
 
     @FXML
     private void handleToggleTrangThai() {
-        if (selectedSach == null) return;
+        if (!admin || selectedSach == null) return;
         boolean nextState = !selectedSach.isTrangThai();
         String actionText = nextState ? "khôi phục lưu hành" : "ngừng sử dụng";
 
@@ -192,7 +250,7 @@ public class QuanLySachController implements Initializable {
 
     @FXML
     private void handleXoaVinhVien() {
-        if (selectedSach == null) return;
+        if (!admin || selectedSach == null) return;
         Optional<ButtonType> confirm = showConfirm(
             "Cảnh báo xóa vĩnh viễn",
             "Hành động này xóa hoàn toàn bản ghi khỏi MySQL. Nếu sách từng có phiếu mượn, hệ thống khuyến nghị chọn Ngừng sử dụng."
@@ -211,7 +269,6 @@ public class QuanLySachController implements Initializable {
 
     private void populateForm(Sach s) {
         selectedSach = s;
-        txtIsbn.setText(s.getIsbn());
         txtTenSach.setText(s.getTenSach());
         txtTacGia.setText(s.getTacGia());
         txtNhaXuatBan.setText(s.getNhaXuatBan());
@@ -220,51 +277,131 @@ public class QuanLySachController implements Initializable {
         txtSoLuongCon.setText(String.valueOf(s.getSoLuongCon()));
         txtViTriKe.setText(s.getViTriKe());
         txtMoTa.setText(s.getMoTa());
+        selectedCoverPath = s.getCoverPath();
+        showCover(selectedCoverPath);
+        if (lblTenFileAnh != null) lblTenFileAnh.setText(selectedCoverPath == null || selectedCoverPath.isBlank() ? "Chưa có ảnh bìa" : Path.of(selectedCoverPath).getFileName().toString());
         chkDangSuDung.setSelected(s.isTrangThai());
 
         cboTheLoai.getItems().stream()
             .filter(tl -> tl.getMaTheLoai() == s.getMaTheLoai())
             .findFirst()
-            .ifPresent(cboTheLoai::setValue);
+            .ifPresent(tl -> {
+                cboTheLoai.setValue(tl);
+                cboTheLoai.getEditor().setText(tl.getTenTheLoai());
+            });
 
         btnNgungSuDung.setDisable(false);
         btnNgungSuDung.setText(s.isTrangThai() ? "Ngừng sử dụng" : "Khôi phục");
         btnXoaVinhVien.setDisable(false);
     }
 
-    private Sach validateAndBuildForm() {
-        String isbn = txtIsbn.getText().trim();
-        String ten = txtTenSach.getText().trim();
-        String tacGia = txtTacGia.getText().trim();
-        TheLoai tl = cboTheLoai.getValue();
+    private void configurePermissions() {
+        boolean readOnly = !admin;
+        txtTenSach.setDisable(readOnly);
+        txtTacGia.setDisable(readOnly);
+        cboTheLoai.setDisable(readOnly);
+        cboTheLoai.setEditable(admin);
+        txtNhaXuatBan.setDisable(readOnly);
+        txtNamXB.setDisable(readOnly);
+        txtSoLuongTong.setDisable(readOnly);
+        txtSoLuongCon.setDisable(readOnly);
+        txtViTriKe.setDisable(readOnly);
+        txtMoTa.setDisable(readOnly);
+        chkDangSuDung.setDisable(readOnly);
+        btnLuu.setDisable(readOnly);
+        btnNgungSuDung.setVisible(admin);
+        btnNgungSuDung.setManaged(admin);
+        btnXoaVinhVien.setVisible(admin);
+        btnXoaVinhVien.setManaged(admin);
+        btnChonAnh.setDisable(readOnly);
+        if (readOnly) lblTenFileAnh.setText("Chế độ xem sách");
+    }
 
-        if (isbn.isEmpty() || ten.isEmpty() || tacGia.isEmpty() || tl == null) {
-            throw new IllegalArgumentException("Vui lòng nhập đầy đủ ISBN, Tên sách, Tác giả và Thể loại.");
-        }
-
-        int namXB, tong, con;
+    @FXML
+    private void handleChonAnhBia() {
+        if (!admin) return;
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Chọn ảnh bìa sách");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "Ảnh", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
+        File selected = chooser.showOpenDialog(btnChonAnh.getScene().getWindow());
+        if (selected == null) return;
         try {
-            namXB = Integer.parseInt(txtNamXB.getText().trim());
-            tong = Integer.parseInt(txtSoLuongTong.getText().trim());
-            con = Integer.parseInt(txtSoLuongCon.getText().trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Năm xuất bản và số lượng phải là số nguyên.");
+            String name = UUID.randomUUID() + "_" + selected.getName().replaceAll("[^a-zA-Z0-9._-]", "_");
+            Path directory = Path.of("data", "book-covers");
+            Files.createDirectories(directory);
+            Path destination = directory.resolve(name);
+            Files.copy(selected.toPath(), destination, StandardCopyOption.REPLACE_EXISTING);
+            selectedCoverPath = BookCoverPath.storeRelative(destination);
+            showCover(selectedCoverPath);
+            lblTenFileAnh.setText(selected.getName());
+        } catch (Exception ex) {
+            showAlert(Alert.AlertType.ERROR, "Không chọn được ảnh", ex.getMessage());
+        }
+    }
+
+    private void showCover(String path) {
+        if (imgBiaSach == null) return;
+        Path resolved = BookCoverPath.resolve(path);
+        if (resolved == null) {
+            imgBiaSach.setImage(null);
+            return;
+        }
+        try {
+            imgBiaSach.setImage(new Image(resolved.toUri().toString(), 120, 160, true, true));
+        } catch (Exception ex) {
+            imgBiaSach.setImage(null);
+        }
+    }
+
+    private Sach validateAndBuildForm() {
+        String ten = txtTenSach.getText() == null ? "" : txtTenSach.getText().trim();
+        String tacGia = txtTacGia.getText() == null ? "" : txtTacGia.getText().trim();
+        if (ten.isBlank()) {
+            throw new IllegalArgumentException("Tên sách không được để trống.");
+        }
+        if (tacGia.isBlank()) tacGia = "Chưa cập nhật";
+
+        // A typed category is accepted. Existing names are reused; new names are created automatically.
+        String typedCategory = cboTheLoai.getEditor() == null ? "" : cboTheLoai.getEditor().getText();
+        TheLoai tl = cboTheLoai.getValue();
+        if ((tl == null || typedCategory != null && !typedCategory.isBlank()
+                && !typedCategory.trim().equalsIgnoreCase(tl.getTenTheLoai()))) {
+            try {
+                tl = theLoaiDAO.findOrCreateByName(typedCategory);
+                loadCategories();
+            } catch (SQLException ex) {
+                throw new IllegalArgumentException("Không tạo/đọc được thể loại: " + ex.getMessage());
+            }
+        }
+        if (tl == null) {
+            throw new IllegalArgumentException("Vui lòng chọn hoặc nhập tên thể loại.");
         }
 
-        int currentYear = Year.now().getValue();
-        if (namXB < 1900 || namXB > currentYear + 1) {
-            throw new IllegalArgumentException("Năm xuất bản phải nằm trong khoảng 1900 - " + (currentYear + 1));
-        }
-        if (tong < 0 || con < 0 || con > tong) {
-            throw new IllegalArgumentException("Số lượng còn lại phải >= 0 và <= Số lượng tổng.");
-        }
+        int namXB;
+        try { namXB = Integer.parseInt(txtNamXB.getText().trim()); }
+        catch (Exception ex) { throw new IllegalArgumentException("Năm xuất bản phải là số, ví dụ 2000."); }
+        if (namXB < 0 || namXB > Year.now().getValue()) throw new IllegalArgumentException("Năm xuất bản không hợp lệ.");
+        int tong = Math.max(0, parseOrDefault(txtSoLuongTong.getText(), 1));
+        int con = Math.max(0, parseOrDefault(txtSoLuongCon.getText(), tong));
+        if (con > tong) con = tong;
 
         return new Sach(
-            0, isbn, ten, tacGia, tl.getMaTheLoai(),
-            txtNhaXuatBan.getText().trim(), namXB, tong, con,
-            txtViTriKe.getText().trim(), txtMoTa.getText().trim(),
+            0, ten, tacGia, tl.getMaTheLoai(),
+            safeText(txtNhaXuatBan.getText()), namXB, tong, con,
+            safeText(txtViTriKe.getText()), safeText(txtMoTa.getText()),
             chkDangSuDung.isSelected()
         );
+    }
+
+    private int parseOrDefault(String value, int fallback) {
+        if (value == null || value.isBlank()) return fallback;
+        try { return Integer.parseInt(value.trim()); }
+        catch (NumberFormatException ignored) { return fallback; }
+    }
+
+    private String safeText(String value) {
+        return value == null ? "" : value.trim();
     }
 
     private void showAlert(Alert.AlertType type, String title, String content) {

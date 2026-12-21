@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import com.library.util.FoldPanel?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.library.controller.QuanLySachController"
-            stylesheets="@../css/quanlysach.css"
             styleClass="module-root">
 
     <top>
@@ -15,7 +16,7 @@
             <padding><Insets top="16" right="20" bottom="12" left="20"/></padding>
             <Label text="Quản lý Danh mục Sách" styleClass="page-title"/>
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <TextField fx:id="txtTimKiem" promptText="Tìm theo mã sách, ISBN, tên sách, tác giả..." HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="txtTimKiem" promptText="Tìm theo mã sách, tên sách, tác giả..." HBox.hgrow="ALWAYS"/>
                 <ComboBox fx:id="cboLocTheLoai" prefWidth="200"/>
                 <ComboBox fx:id="cboLocTrangThai" prefWidth="170"/>
                 <Button text="Làm mới" onAction="#loadBooks" styleClass="btn-secondary"/>
@@ -27,19 +28,24 @@
         <TableView fx:id="tblSach">
             <BorderPane.margin><Insets top="0" right="12" bottom="16" left="20"/></BorderPane.margin>
             <columns>
-                <TableColumn fx:id="colMaSach" text="Mã" prefWidth="60"/>
-                <TableColumn fx:id="colIsbn" text="ISBN" prefWidth="140"/>
+                <TableColumn fx:id="colMaSach" text="Mã sách" minWidth="90" prefWidth="100"/>
+                <TableColumn fx:id="colBiaSach" text="Bìa sách" prefWidth="78"/>
                 <TableColumn fx:id="colTenSach" text="Tên sách" prefWidth="230"/>
                 <TableColumn fx:id="colTacGia" text="Tác giả" prefWidth="150"/>
                 <TableColumn fx:id="colTheLoai" text="Thể loại" prefWidth="140"/>
                 <TableColumn fx:id="colNamXB" text="Năm XB" prefWidth="75"/>
-                <TableColumn fx:id="colSoLuong" text="Còn / Tổng" prefWidth="95"/>
+                <TableColumn fx:id="colSoLuong" text="Trên kệ" prefWidth="80"/>
+                <TableColumn fx:id="colDangMuon" text="Đang mượn" prefWidth="90"/>
+                <TableColumn fx:id="colViTriKe" text="Vị trí sách" minWidth="120" prefWidth="150"/>
                 <TableColumn fx:id="colTrangThai" text="Trạng thái" prefWidth="120"/>
             </columns>
         </TableView>
     </center>
 
     <right>
+      <FoldPanel prefWidth="345" minWidth="280" rightSide="true">
+        <content>
+
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" prefWidth="345" styleClass="clean-scroll">
             <BorderPane.margin><Insets top="0" right="20" bottom="16" left="0"/></BorderPane.margin>
             <content>
@@ -47,7 +53,11 @@
                     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
                     <Label text="Thông tin chi tiết sách" styleClass="section-title"/>
-                    <TextField fx:id="txtIsbn" promptText="ISBN (VD: 978-604-...)"/>
+                    <VBox alignment="CENTER" spacing="6">
+                        <ImageView fx:id="imgBiaSach" fitWidth="120" fitHeight="160" preserveRatio="true"/>
+                        <Label fx:id="lblTenFileAnh" text="Chưa chọn ảnh bìa" wrapText="true"/>
+                        <Button fx:id="btnChonAnh" text="Chọn ảnh bìa sách" onAction="#handleChonAnhBia" maxWidth="Infinity"/>
+                    </VBox>
                     <TextField fx:id="txtTenSach" promptText="Tên sách *"/>
                     <TextField fx:id="txtTacGia" promptText="Tác giả *"/>
                     <ComboBox fx:id="cboTheLoai" promptText="Chọn thể loại *" maxWidth="Infinity"/>
@@ -56,10 +66,11 @@
                         <TextField fx:id="txtNamXB" promptText="Năm XB" prefWidth="90"/>
                     </HBox>
                     <HBox spacing="8">
-                        <TextField fx:id="txtSoLuongTong" promptText="Tổng SL" HBox.hgrow="ALWAYS"/>
-                        <TextField fx:id="txtSoLuongCon" promptText="SL còn" HBox.hgrow="ALWAYS"/>
-                        <TextField fx:id="txtViTriKe" promptText="Vị trí kệ" prefWidth="90"/>
+                        <TextField fx:id="txtSoLuongTong" promptText="Tổng số sách" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="txtSoLuongCon" promptText="Số còn trên kệ" HBox.hgrow="ALWAYS"/>
                     </HBox>
+                    <Label text="Vị trí sách"/>
+                    <TextField fx:id="txtViTriKe" promptText="Nhập vị trí kệ, ví dụ Kệ A - Ngăn 2"/>
                     <TextArea fx:id="txtMoTa" promptText="Mô tả nội dung sách..." prefRowCount="3" wrapText="true"/>
                     <CheckBox fx:id="chkDangSuDung" text="Đang sử dụng (Cho phép mượn)" selected="true"/>
 
@@ -74,5 +85,8 @@
                 </VBox>
             </content>
         </ScrollPane>
+
+        </content>
+      </FoldPanel>
     </right>
 </BorderPane>

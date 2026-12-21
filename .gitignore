@@ -2,6 +2,11 @@ target/
 out/
 .idea/
 *.iml
-config/application.properties
 *.log
 .DS_Store
+
+# Local database credentials
+config/application.properties
+.env
+*.pem
+*.key

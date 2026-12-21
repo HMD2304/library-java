@@ -38,6 +38,7 @@ public class MainController {
 
     public static void setSignedInUser(AppUser user) { signedInUser = user; }
     public static long signedInUserId() { return signedInUser == null ? 0 : signedInUser.id(); }
+    public static boolean isAdmin() { return signedInUser != null && "ADMIN".equalsIgnoreCase(signedInUser.role()); }
 
     @FXML
     public void initialize() {
@@ -78,7 +79,7 @@ public class MainController {
         loadView(
                 "/com/library/view/ReaderView.fxml",
                 "Quản lý Độc giả",
-                "Quản lý hồ sơ thẻ thư viện và thông tin bạn đọc",
+                "Quản lý hồ sơ độc giả và thông tin bạn đọc",
                 btnReaders,
                 "Thành viên 4"
         );
@@ -120,8 +121,13 @@ public class MainController {
             }
             Node view = FXMLLoader.load(resource);
             contentArea.getChildren().setAll(view);
-        } catch (IOException e) {
-            showLoadError(title, e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            Throwable root = e;
+            while (root.getCause() != null && root.getCause() != root) root = root.getCause();
+            String detail = root.getMessage();
+            if (detail == null || detail.isBlank()) detail = e.toString();
+            showLoadError(title, detail);
         }
     }
 

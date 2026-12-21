@@ -1,0 +1,14 @@
+HUONG DAN MO PROJECT
+1. Giai nen ZIP vao thu muc moi.
+2. IntelliJ > File > Open > chon file pom.xml trong thu muc library-java-main.
+3. Reload Maven Projects.
+4. Chon Project SDK JDK 21.
+5. Build > Rebuild Project.
+
+CAC THAY DOI
+- Form sach: ISBN tu tao khi bam Tao moi; ma sach do MySQL AUTO_INCREMENT tu tao.
+- The loai sach: co the chon tu danh sach hoac go ten moi; neu chua co thi he thong tao the loai khi luu sach.
+- Form muon-tra: co the chon hoac go ten/doc gia/sach de tim; khi xac nhan van phai trung voi doc gia va sach dang co.
+- Ma doc gia DGxxx duoc he thong tu sinh va khong cho sua tay.
+- Truong khong bat buoc cua sach co gia tri mac dinh; ten sach va the loai van bat buoc.
+Luu y: ISBN tu sinh co dang ISBN-13 noi bo (978604...), khong phai ma do nha xuat ban cap.

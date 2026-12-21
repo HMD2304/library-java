@@ -15,7 +15,7 @@ Không đưa `config/application.properties` lên GitHub vì trong đó có mậ
 
 Mở thư mục này bằng IntelliJ IDEA, chọn **Load Maven Changes**, rồi chạy `vn.library.app.LibraryApplication` hoặc chạy Maven goal `javafx:run`.
 
-Ứng dụng kiểm tra kết nối MySQL khi mở. Nếu bảng `users` chưa có tài khoản nào và `admin.initial-password` đã được đặt, ứng dụng tạo tài khoản quản trị đầu tiên bằng BCrypt. Đăng nhập bằng `admin.username` và mật khẩu vừa đặt. Khi đã có tài khoản, ứng dụng không tự tạo lại tài khoản quản trị.
+Ứng dụng kiểm tra kết nối MySQL khi mở, tự bổ sung cột đăng nhập còn thiếu cho bảng `users` và cột `cover_path` cho bảng `books`. Ở màn hình Quản lý Sách, Admin có thể chọn ảnh bìa, nhập thông tin sách theo form cũ rồi lưu; ảnh và thông tin được hiển thị ở cả danh sách quản trị và khu vực độc giả. Ảnh được sao chép vào `data/book-covers` trong thư mục chạy ứng dụng. Các màn hình thống kê, độc giả và mượn/trả đọc cùng dữ liệu từ MySQL nên số lượng sách được cập nhật theo các giao dịch mượn/trả. Màn hình đăng nhập mặc định là **Sinh Viên**; người đọc đăng ký bằng tên đăng nhập, mật khẩu (tối thiểu 6 ký tự) và số điện thoại (9–15 chữ số, không xác minh OTP). Thông tin được lưu trong MySQL; mật khẩu được lưu dưới dạng BCrypt hash. Chọn **Quản Trị Hệ Thống** trong danh sách để đăng nhập quản trị bằng tài khoản cố định `qtv1` / `qtv1234`.
 
 Sau khi đăng nhập, menu mở trang thống kê, quản lý sách và thể loại, quản lý độc giả, và lập/trả phiếu mượn. Dữ liệu các màn hình dùng chung cấu hình MySQL trong `config/application.properties`.
 

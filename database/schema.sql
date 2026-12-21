@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(60) NOT NULL,
     full_name VARCHAR(120) NOT NULL,
-    role ENUM('ADMIN', 'LIBRARIAN') NOT NULL DEFAULT 'LIBRARIAN',
+    role ENUM('ADMIN', 'LIBRARIAN', 'READER') NOT NULL DEFAULT 'LIBRARIAN',
+    phone VARCHAR(255),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -24,7 +25,6 @@ CREATE TABLE IF NOT EXISTS categories (
 
 CREATE TABLE IF NOT EXISTS books (
     book_id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    isbn VARCHAR(20) UNIQUE,
     title VARCHAR(200) NOT NULL,
     author VARCHAR(160) NOT NULL,
     publisher VARCHAR(160),
@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS books (
     available_copies INT NOT NULL DEFAULT 1,
     shelf_location VARCHAR(50) NOT NULL DEFAULT '',
     description TEXT,
+    cover_path VARCHAR(500),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -49,8 +50,9 @@ CREATE TABLE IF NOT EXISTS readers (
     card_number VARCHAR(30) NOT NULL UNIQUE,
     full_name VARCHAR(120) NOT NULL,
     birth_date DATE,
-    phone VARCHAR(25),
-    email VARCHAR(160),
+    phone VARCHAR(255),
+    phone_cccd VARCHAR(255),
+    user_id BIGINT NULL UNIQUE,
     address VARCHAR(300),
     membership_status VARCHAR(30) NOT NULL DEFAULT 'Đang hoạt động',
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -91,6 +93,15 @@ CREATE TABLE IF NOT EXISTS loan_items (
     CONSTRAINT chk_item_quantities CHECK (quantity > 0 AND returned_quantity >= 0 AND returned_quantity <= quantity)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS loan_copy_tickets (
+    ticket_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    loan_item_id BIGINT NOT NULL,
+    copy_number INT NOT NULL,
+    returned_at DATE NULL,
+    CONSTRAINT fk_copy_ticket_item FOREIGN KEY (loan_item_id) REFERENCES loan_items(loan_item_id) ON UPDATE CASCADE ON DELETE CASCADE,
+    UNIQUE KEY uq_copy_ticket (loan_item_id, copy_number)
+) ENGINE=InnoDB;
+
 -- Compatibility views used by the book and category module contributed by member 3.
 CREATE OR REPLACE VIEW the_loai AS
 SELECT category_id AS ma_the_loai, name AS ten_the_loai, description AS mo_ta,
@@ -98,9 +109,9 @@ SELECT category_id AS ma_the_loai, name AS ten_the_loai, description AS mo_ta,
 FROM categories;
 
 CREATE OR REPLACE VIEW sach AS
-SELECT book_id AS ma_sach, isbn, title AS ten_sach, author AS tac_gia,
+SELECT book_id AS ma_sach, title AS ten_sach, author AS tac_gia,
        category_id AS ma_the_loai, publisher AS nha_xuat_ban,
        publication_year AS nam_xuat_ban, total_copies AS so_luong_tong,
        available_copies AS so_luong_con, shelf_location AS vi_tri_ke,
-       description AS mo_ta, is_active AS trang_thai, updated_at AS ngay_cap_nhat
+       description AS mo_ta, cover_path AS cover_path, is_active AS trang_thai, updated_at AS ngay_cap_nhat
 FROM books;

@@ -55,8 +55,43 @@ public class TheLoaiDAO {
                     list.add(tl);
                 }
             }
+            var ids=new java.util.HashMap<Integer,java.util.StringJoiner>();
+            try(Statement st=conn.createStatement();ResultSet rs=st.executeQuery("SELECT category_id,book_id FROM books WHERE category_id IS NOT NULL ORDER BY book_id")){
+                while(rs.next())ids.computeIfAbsent(rs.getInt(1),k->new java.util.StringJoiner(", ")).add(rs.getString(2));
+            }
+            for(TheLoai category:list){var codes=ids.get(category.getMaTheLoai());category.setMaSach(codes==null?"":codes.toString());}
         }
         return list;
+    }
+
+
+    /** Find an active category by name, or create it when the librarian types a new name. */
+    public TheLoai findOrCreateByName(String name) throws SQLException {
+        String normalized = name == null ? "" : name.trim();
+        if (normalized.isEmpty()) {
+            throw new SQLException("Vui lòng chọn hoặc nhập tên thể loại.");
+        }
+        String sql = "SELECT ma_the_loai, ten_the_loai, mo_ta, trang_thai FROM the_loai WHERE LOWER(ten_the_loai) = LOWER(?) LIMIT 1";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, normalized);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    TheLoai found = new TheLoai();
+                    found.setMaTheLoai(rs.getInt("ma_the_loai"));
+                    found.setTenTheLoai(rs.getString("ten_the_loai"));
+                    found.setMoTa(rs.getString("mo_ta"));
+                    found.setTrangThai(rs.getBoolean("trang_thai"));
+                    if (!found.isTrangThai()) {
+                        throw new SQLException("Thể loại này đang ngừng sử dụng. Hãy chọn thể loại khác.");
+                    }
+                    return found;
+                }
+            }
+        }
+        TheLoai created = new TheLoai(0, normalized, "", true);
+        if (!insert(created)) throw new SQLException("Không thể tạo thể loại mới.");
+        return created;
     }
 
     public boolean insert(TheLoai tl) throws SQLException {

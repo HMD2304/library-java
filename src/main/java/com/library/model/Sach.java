@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 
 public class Sach {
     private int maSach;
-    private String isbn;
     private String tenSach;
     private String tacGia;
     private int maTheLoai;
@@ -15,6 +14,7 @@ public class Sach {
     private int soLuongCon;
     private String viTriKe;
     private String moTa;
+    private String coverPath;
     private boolean trangThai; // true: Đang sử dụng, false: Ngừng sử dụng
     private LocalDateTime ngayCapNhat;
 
@@ -22,11 +22,10 @@ public class Sach {
         this.trangThai = true;
     }
 
-    public Sach(int maSach, String isbn, String tenSach, String tacGia, int maTheLoai,
+    public Sach(int maSach, String tenSach, String tacGia, int maTheLoai,
                 String nhaXuatBan, int namXuatBan, int soLuongTong, int soLuongCon,
                 String viTriKe, String moTa, boolean trangThai) {
         this.maSach = maSach;
-        this.isbn = isbn;
         this.tenSach = tenSach;
         this.tacGia = tacGia;
         this.maTheLoai = maTheLoai;
@@ -41,9 +40,6 @@ public class Sach {
 
     public int getMaSach() { return maSach; }
     public void setMaSach(int maSach) { this.maSach = maSach; }
-
-    public String getIsbn() { return isbn; }
-    public void setIsbn(String isbn) { this.isbn = isbn; }
 
     public String getTenSach() { return tenSach; }
     public void setTenSach(String tenSach) { this.tenSach = tenSach; }
@@ -71,6 +67,9 @@ public class Sach {
 
     public String getViTriKe() { return viTriKe; }
     public void setViTriKe(String viTriKe) { this.viTriKe = viTriKe; }
+
+    public String getCoverPath() { return coverPath; }
+    public void setCoverPath(String coverPath) { this.coverPath = coverPath; }
 
     public String getMoTa() { return moTa; }
     public void setMoTa(String moTa) { this.moTa = moTa; }

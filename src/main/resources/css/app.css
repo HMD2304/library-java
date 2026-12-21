@@ -6,3 +6,107 @@
 .subtitle { -fx-font-size: 16px; -fx-text-fill: #52657d; }
 .primary-button { -fx-background-color: #2463a8; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 28; }
 .error-message { -fx-text-fill: #b3261e; }
+.login-tabs { -fx-background-color: transparent; }
+.login-tabs > .tab-content-area { -fx-background-color: rgba(255,255,255,0.82); -fx-background-radius: 0 0 12 12; }
+.login-tabs > .tab-header-area .tab-header-background { -fx-background-color: transparent; }
+.login-tabs .tab { -fx-background-color: #e2eaf5; -fx-padding: 8 18; }
+.login-tabs .tab:selected { -fx-background-color: #ffffff; }
+.login-card { -fx-background-color: rgba(255,255,255,0.82); -fx-background-radius: 12; }
+.section-title { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #19345c; }
+.link-button { -fx-background-color: transparent; -fx-text-fill: #2463a8; -fx-underline: true; }
+
+.login-role-selector {
+    -fx-background-color: rgba(255,255,255,0.9);
+    -fx-background-radius: 8;
+    -fx-border-color: #d5dce5;
+    -fx-border-radius: 8;
+    -fx-padding: 3 8 3 8;
+}
+.login-role-selector .combo-box {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-color: white;
+}
+.role-icon {
+    -fx-font-size: 23px;
+    -fx-text-fill: #e59b19;
+    -fx-padding: 0 8 0 4;
+}
+
+
+.reader-header {
+    -fx-background-color: rgba(255,255,255,0.88);
+    -fx-border-color: transparent transparent #d8e2ef transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.reader-note { -fx-text-fill: #52657d; -fx-font-size: 13px; }
+.reader-message { -fx-text-fill: #52657d; -fx-font-size: 13px; }
+.secondary-button {
+    -fx-background-color: #e7edf5;
+    -fx-text-fill: #24415f;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18;
+}
+
+
+/* Giao diện khu vực độc giả */
+.reader-page { -fx-background-color: #ffffff; -fx-font-family: "Arial"; }
+.reader-header {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 0 0 1 0;
+}
+.reader-brand { -fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #19345c; }
+.reader-welcome { -fx-font-size: 15px; -fx-text-fill: #64748b; }
+.reader-logout, .reader-clear-button {
+    -fx-background-color: #eef2f7; -fx-text-fill: #243b53;
+    -fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5;
+}
+.reader-search {
+    -fx-font-size: 14px; -fx-background-color: white;
+    -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;
+    -fx-padding: 11 13;
+}
+.reader-search-button {
+    -fx-background-color: #2463a8; -fx-text-fill: white;
+    -fx-font-weight: bold; -fx-padding: 11 25; -fx-background-radius: 4;
+}
+.reader-section-title { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #19345c; }
+.reader-message { -fx-font-size: 13px; -fx-text-fill: #64748b; }
+.books-scroll, .books-scroll > .viewport { -fx-background-color: white; -fx-background: white; }
+.books-pane { -fx-background-color: white; }
+.book-card {
+    -fx-background-color: white; -fx-background-radius: 5;
+    -fx-border-color: #e5e7eb; -fx-border-radius: 5;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.10), 12, 0.12, 0, 3);
+}
+.book-cover-holder {
+    -fx-background-color: #f8fafc; -fx-background-radius: 3;
+    -fx-alignment: center; -fx-padding: 6;
+}
+.book-cover-placeholder { -fx-font-size: 76px; }
+.book-card-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b; }
+.book-card-author { -fx-font-size: 13px; -fx-text-fill: #64748b; }
+.book-detail-button {
+    -fx-background-color: #c81010; -fx-text-fill: white;
+    -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10 14;
+    -fx-background-radius: 4; -fx-cursor: hand;
+}
+.book-detail-button:hover { -fx-background-color: #a80d0d; }
+
+
+/* Return confirmation checkbox: green when checked, reversible by clicking again. */
+.return-state-checkbox .box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #94A3B8;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.return-state-checkbox:returned .box,
+.return-state-checkbox:selected .box {
+    -fx-background-color: #16A34A;
+    -fx-border-color: #15803D;
+}
+.return-state-checkbox:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
